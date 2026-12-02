@@ -1,0 +1,33 @@
+# T9 of the bake-off. scripts/build-tool-repo.sh adds the CLAUDE.md text of the PR base to the end of extra_instructions (AC-18).
+# A key not in this file keeps its v0.51.0 default, for example num_max_findings = 6 (docs/preflight.md, T9).
+[pr_reviewer]
+inline_key_issues = true
+publish_output_no_suggestions = true
+# A failure comment can read as a clean review. The failed job is the signal of a failure.
+publish_review_failure_comment = false
+enable_review_labels_security = false
+enable_review_labels_effort = false
+extra_instructions = """
+# Review instructions
+
+Find the bugs in the changes of this pull request.
+
+A bug is a change that causes wrong behaviour, a security problem or data loss.
+Report only the bugs that this pull request adds.
+Do not report style, naming, formatting or missing tests.
+
+Give these items for each bug:
+
+1. The path of the file.
+2. The line range: the first line and the last line of the bug. Use the line numbers in the new version of the file.
+3. A message of one or two sentences. The message states the bug and its effect.
+4. A severity: `high`, `medium` or `low`.
+
+Use these severity levels:
+
+- `high`: the bug can cause an outage, a security problem or data loss.
+- `medium`: the bug causes wrong behaviour, but the effect is smaller or occurs only in some conditions.
+- `low`: the bug has a small effect.
+
+If you find no bug, report no finding.
+"""
