@@ -13,3 +13,9 @@ def health():
 def version():
     out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True)
     return {"version": out.stdout.strip()}
+
+
+def format_uptime(seconds: int) -> str:
+    hours, rest = divmod(max(seconds, 0), 3600)
+    minutes = rest // 60
+    return f"{hours}h {minutes}m"
