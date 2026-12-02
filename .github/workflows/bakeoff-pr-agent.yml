@@ -1,0 +1,40 @@
+name: PR-Agent
+
+# T9 of the bake-off (spec, Decisions: T9 PR-Agent). scripts/install-t3-workflow.sh --tool t9 copies this file to each T9 repo.
+on:
+  pull_request:
+    # Once after PR creation, as the runner opens each PR once.
+    types: [opened]
+
+jobs:
+  pr-agent:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Run PR-Agent review
+        # The wrapper action builds from the rolling tag pragent/pr-agent:github_action, so only this digest pins the runtime (docs/preflight.md, T9).
+        uses: docker://pragent/pr-agent@sha256:94c7134dc1d6addde4e3d62738d6076996e3cf0ef561fc5e15eb72d46667e2dd # v0.51.0, commit e34269a5faca6de7c5ef29b0a8eee417ee3019d0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC.KEY: ${{ secrets.T9_ANTHROPIC_API_KEY }}
+          config.model: "anthropic/claude-opus-5-5"
+          # With no fallback model, each review comes from Opus 5.5, or the job fails (AC-50).
+          config.fallback_models: "[]"
+          # .pr_agent.toml already holds the CLAUDE.md text (AC-18).
+          config.repo_context_files: "[]"
+          # The runner counts each comment of the bot, so the bot posts no temporary progress comment.
+          config.publish_output_progress: "false"
+          # lib/saas-ext.mjs reads the cost and the tokens from the run details of the summary comment (AC-51).
+          config.output_run_details: "true"
+          config.output_run_cost: "true"
+          github_action_config.auto_review: "true"
+          # Only /review runs, so the PR title and body do not change (AC-50).
+          github_action_config.auto_describe: "false"
+          github_action_config.auto_improve: "false"
+          github_action_config.pr_actions: '["opened"]'
+          # The default is true. It stays explicit, because a failed review must fail the job and not record "zero findings".
+          github_action_config.fail_on_command_errors: "true"
